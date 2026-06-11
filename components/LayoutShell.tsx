@@ -447,15 +447,15 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({ children }) => {
           : 0;
 
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm transition-all">
-            <div className="bg-[#161B26] border border-gray-800 p-8 rounded-2xl w-[600px] max-w-[95%] shadow-2xl relative space-y-6 text-center">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm transition-all animate-fade-in">
+            <div className="bg-card border border-border-custom p-8 rounded-2xl w-[600px] max-w-[95%] shadow-2xl relative space-y-6 text-center text-card-foreground transition-colors duration-300">
               
               <div className="space-y-2">
-                <div className="w-14 h-14 rounded-full bg-indigo-500/10 text-indigo-400 flex items-center justify-center mx-auto">
+                <div className="w-14 h-14 rounded-full bg-indigo-500/10 text-indigo-500 dark:text-indigo-400 flex items-center justify-center mx-auto shadow-inner">
                   <Sparkles size={28} className="animate-pulse" />
                 </div>
-                <h3 className="text-xl font-bold text-white tracking-tight">🎓 인천대학교 AI 강의 트렌드 리포트</h3>
-                <p className="text-xs text-gray-500">
+                <h3 className="text-xl font-bold text-foreground tracking-tight">🎓 인천대학교 AI 강의 트렌드 리포트</h3>
+                <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">
                   실시간 데이터 분석 기준 ({totalCourses.toLocaleString()}개 강의 통계 기반)
                 </p>
               </div>
@@ -467,10 +467,10 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({ children }) => {
                     <div className="absolute inset-0 rounded-full border-4 border-t-indigo-500 border-r-transparent border-b-transparent border-l-transparent animate-spin" />
                   </div>
                   <div className="space-y-1 text-center">
-                    <p className="text-sm font-bold text-indigo-300 animate-pulse">
+                    <p className="text-sm font-bold text-indigo-600 dark:text-indigo-400 animate-pulse">
                       인천대학교 스마트 AI 분석 중...
                     </p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
                       실시간 강의 데이터 및 통계를 기반으로 트렌드를 분석하고 있습니다.
                     </p>
                   </div>
@@ -479,16 +479,16 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({ children }) => {
 
               {errorAI && (
                 <div className="flex flex-col items-center justify-center py-8 space-y-4 text-center">
-                  <div className="w-12 h-12 rounded-full bg-rose-500/10 text-rose-400 flex items-center justify-center mx-auto font-bold text-lg">
+                  <div className="w-12 h-12 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto font-bold text-lg">
                     ⚠️
                   </div>
                   <div className="space-y-1">
-                    <p className="text-sm font-bold text-rose-400">분석 중 오류 발생</p>
-                    <p className="text-xs text-gray-500 max-w-sm px-4">{errorAI}</p>
+                    <p className="text-sm font-bold text-rose-500">분석 중 오류 발생</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 max-w-sm px-4">{errorAI}</p>
                   </div>
                   <button
                     onClick={fetchAIAnalysis}
-                    className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-all cursor-pointer"
+                    className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition-all cursor-pointer shadow-sm"
                   >
                     다시 시도
                   </button>
@@ -498,25 +498,25 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({ children }) => {
               {aiReport && (
                 <div className="space-y-4">
                   {/* 요약 박스 */}
-                  <div className="grid grid-cols-3 gap-2.5 bg-gray-900/40 border border-gray-800 p-3 rounded-xl text-center text-xs">
+                  <div className="grid grid-cols-3 gap-2.5 bg-gray-50 dark:bg-gray-900/40 border border-border-custom p-3 rounded-xl text-center text-xs">
                     <div>
-                      <p className="text-gray-500 font-medium mb-0.5">분석 강좌</p>
-                      <p className="text-white font-bold">{totalCourses.toLocaleString()}개</p>
+                      <p className="text-gray-500 dark:text-gray-400 font-medium mb-0.5">분석 강좌</p>
+                      <p className="text-foreground font-bold">{totalCourses.toLocaleString()}개</p>
                     </div>
                     <div>
-                      <p className="text-gray-500 font-medium mb-0.5">총 수강인원</p>
-                      <p className="text-indigo-400 font-bold">{totalStudentsVal.toLocaleString()}명</p>
+                      <p className="text-gray-500 dark:text-gray-400 font-medium mb-0.5">총 수강인원</p>
+                      <p className="text-indigo-600 dark:text-indigo-400 font-bold">{totalStudentsVal.toLocaleString()}명</p>
                     </div>
                     <div>
-                      <p className="text-gray-500 font-medium mb-0.5">조회 대상</p>
-                      <p className="text-emerald-400 font-bold truncate px-1" title={`${selectedCollege || '전체'} / ${selectedDept || '전체'}`}>
+                      <p className="text-gray-500 dark:text-gray-400 font-medium mb-0.5">조회 대상</p>
+                      <p className="text-emerald-600 dark:text-emerald-400 font-bold truncate px-1" title={`${selectedCollege || '전체'} / ${selectedDept || '전체'}`}>
                         {selectedDept ? selectedDept : (selectedCollege ? selectedCollege : '전체대학')}
                       </p>
                     </div>
                   </div>
 
                   {/* AI 리포트 본문 */}
-                  <div className="bg-gray-900/40 border border-gray-800 p-5 rounded-xl">
+                  <div className="bg-gray-50 dark:bg-gray-900/40 border border-border-custom p-5 rounded-xl text-left">
                     {renderMarkdown(typedReport)}
                   </div>
                 </div>
@@ -533,7 +533,7 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({ children }) => {
                 )}
                 <button 
                   onClick={() => setShowAIModal(false)}
-                  className="flex-1 py-3 rounded-xl bg-gray-800 text-gray-300 font-bold text-sm hover:bg-gray-700 transition-all cursor-pointer shadow-md"
+                  className="flex-1 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-bold text-sm hover:bg-gray-200 dark:hover:bg-gray-700 transition-all cursor-pointer shadow-sm"
                 >
                   확인 완료
                 </button>
@@ -569,17 +569,17 @@ const renderMarkdown = (text: string) => {
     // Header check
     if (line.startsWith('### ')) {
       if (inList) { inList = false; listType = null; }
-      elements.push(<h4 key={i} className="text-xs font-extrabold text-indigo-300 mt-3 mb-1.5 border-b border-gray-800/50 pb-0.5">{parseInline(line.slice(4))}</h4>);
+      elements.push(<h4 key={i} className="text-xs font-extrabold text-indigo-600 dark:text-indigo-300 mt-3 mb-1.5 border-b border-border-custom pb-0.5">{parseInline(line.slice(4))}</h4>);
       continue;
     }
     if (line.startsWith('## ')) {
       if (inList) { inList = false; listType = null; }
-      elements.push(<h3 key={i} className="text-sm font-bold text-white mt-4 mb-2 border-b border-indigo-500/20 pb-0.5">{parseInline(line.slice(3))}</h3>);
+      elements.push(<h3 key={i} className="text-sm font-bold text-foreground mt-4 mb-2 border-b border-indigo-500/20 pb-0.5">{parseInline(line.slice(3))}</h3>);
       continue;
     }
     if (line.startsWith('# ')) {
       if (inList) { inList = false; listType = null; }
-      elements.push(<h2 key={i} className="text-base font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400 mt-5 mb-3">{parseInline(line.slice(2))}</h2>);
+      elements.push(<h2 key={i} className="text-base font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400 mt-5 mb-3">{parseInline(line.slice(2))}</h2>);
       continue;
     }
     
@@ -591,7 +591,7 @@ const renderMarkdown = (text: string) => {
         listType = 'ul';
       }
       elements.push(
-        <li key={i} className="ml-4 list-disc text-gray-300 text-[11px] my-1 leading-relaxed">
+        <li key={i} className="ml-4 list-disc text-gray-700 dark:text-gray-300 text-[11px] my-1 leading-relaxed">
           {parseInline(content)}
         </li>
       );
@@ -607,7 +607,7 @@ const renderMarkdown = (text: string) => {
         listType = 'ol';
       }
       elements.push(
-        <li key={i} className="ml-4 list-decimal text-gray-300 text-[11px] my-1 leading-relaxed">
+        <li key={i} className="ml-4 list-decimal text-gray-700 dark:text-gray-300 text-[11px] my-1 leading-relaxed">
           {parseInline(content)}
         </li>
       );
@@ -619,7 +619,7 @@ const renderMarkdown = (text: string) => {
       inList = false;
       listType = null;
     }
-    elements.push(<p key={i} className="text-[11px] text-gray-300 leading-relaxed my-1.5">{parseInline(line)}</p>);
+    elements.push(<p key={i} className="text-[11px] text-gray-700 dark:text-gray-300 leading-relaxed my-1.5">{parseInline(line)}</p>);
   }
   
   return <div className="space-y-0.5 text-left custom-scrollbar overflow-y-auto max-h-[300px] pr-2">{elements}</div>;
@@ -630,7 +630,7 @@ const parseInline = (text: string): React.ReactNode[] => {
   const parts = text.split(/(\*\*.*?\*\*)/);
   return parts.map((part, index) => {
     if (part.startsWith('**') && part.endsWith('**')) {
-      return <strong key={index} className="font-bold text-indigo-300">{part.slice(2, -2)}</strong>;
+      return <strong key={index} className="font-bold text-indigo-600 dark:text-indigo-300">{part.slice(2, -2)}</strong>;
     }
     return part;
   });

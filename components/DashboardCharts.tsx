@@ -5,14 +5,27 @@ import {
     BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
     LineChart, Line, PieChart, Pie, Cell, AreaChart, Area
 } from 'recharts';
+import { useAppContext } from '@/context/AppContext';
 
 interface DashboardChartsProps {
     filteredCourses: any[];
 }
 
-const COLORS = ['#00458C', '#0066CC', '#3399FF', '#66B2FF', '#99CCFF', '#CCE5FF', '#FF8042', '#FFBB28', '#00C49F'];
-
 export function DashboardCharts({ filteredCourses }: DashboardChartsProps) {
+    const { theme } = useAppContext();
+    const isDark = theme === 'dark';
+
+    // 테마에 맞는 색상 변수 설정
+    const gridStroke = isDark ? '#1F2937' : '#E5E7EB';
+    const axisStroke = isDark ? '#9CA3AF' : '#4B5563';
+    const tooltipBg = isDark ? '#161B26' : '#FFFFFF';
+    const tooltipBorder = isDark ? '#1F2937' : '#E5E7EB';
+    const tooltipColor = isDark ? '#F9FAFB' : '#1F2937';
+
+    // 파이차트용 색상 팔레트
+    const LIGHT_COLORS = ['#00458C', '#1D4ED8', '#059669', '#DB2777', '#D97706', '#E11D48', '#7C3AED', '#EA580C'];
+    const DARK_COLORS = ['#38BDF8', '#818CF8', '#34D399', '#F472B6', '#FBBF24', '#FB7185', '#A78BFA', '#F97316'];
+    const COLORS = isDark ? DARK_COLORS : LIGHT_COLORS;
 
     // 1. 이수구분별 강좌수 (전필, 전선, 교양 등)
     const completionTypeData = React.useMemo(() => {
@@ -41,14 +54,34 @@ export function DashboardCharts({ filteredCourses }: DashboardChartsProps) {
         }));
     }, [filteredCourses]);
 
-    // 3. 수업방법 유형 분포 (대면, 비대면 등)
+    // 3. 수업방법 유형 분포 (대면, 비대면 등) - 상위 항목만 렌더링하고 나머지는 '기타'로 합산하여 레이아웃 깨짐 방지
     const methodData = React.useMemo(() => {
         const counts: Record<string, number> = {};
         filteredCourses.forEach(c => {
             const method = c['수업방법'] || c['수업방법유형'] || c['수업방식'] || c['수업유형'] || c['수업구분'] || '대면';
             counts[method] = (counts[method] || 0) + 1;
         });
-        return Object.entries(counts).map(([name, value]) => ({ name, value }));
+
+        const list = Object.entries(counts).map(([name, value]) => ({ name, value }));
+        const sorted = list.sort((a, b) => b.value - a.value);
+        
+        const topList: { name: string; value: number }[] = [];
+        let otherValue = 0;
+        
+        sorted.forEach((item, idx) => {
+            // 상위 4개만 단독 노출하고 나머지는 '기타'로 묶어 범례 영역이 차트와 겹치지 않게 조절
+            if (idx < 4) {
+                topList.push(item);
+            } else {
+                otherValue += item.value;
+            }
+        });
+        
+        if (otherValue > 0) {
+            topList.push({ name: '기타', value: otherValue });
+        }
+        
+        return topList;
     }, [filteredCourses]);
 
     // 4. 학점 구성 비율 (1학점, 2학점, 3학점 등)
@@ -102,100 +135,115 @@ export function DashboardCharts({ filteredCourses }: DashboardChartsProps) {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
             {/* 차트 1: 이수구분별 강좌수 */}
-            <div className="bg-[#161B26] border border-gray-800 p-5 rounded-2xl">
-                <h4 className="text-sm font-semibold text-gray-400 mb-4">📊 이수구분별 개설 강좌 수</h4>
+            <div className="bg-card border border-border-custom p-5 rounded-2xl transition-colors duration-300 text-card-foreground shadow-sm">
+                <h4 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-4">📊 이수구분별 개설 강좌 수</h4>
                 <div className="h-[260px]">
                     <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={completionTypeData}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#222D3D" />
-                            <XAxis dataKey="name" stroke="#9CA3AF" fontSize={12} />
-                            <YAxis stroke="#9CA3AF" fontSize={12} />
-                            <Tooltip contentStyle={{ backgroundColor: '#1F2937', borderColor: '#4B5563', color: '#fff' }} />
-                            <Bar dataKey="value" name="강좌수" fill="#3399FF" radius={[4, 4, 0, 0]} />
+                            <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                            <XAxis dataKey="name" stroke={axisStroke} fontSize={12} />
+                            <YAxis stroke={axisStroke} fontSize={12} />
+                            <Tooltip contentStyle={{ backgroundColor: tooltipBg, borderColor: tooltipBorder, color: tooltipColor }} />
+                            <Bar dataKey="value" name="강좌수" fill={isDark ? '#38BDF8' : '#00458C'} radius={[4, 4, 0, 0]} />
                         </BarChart>
                     </ResponsiveContainer>
                 </div>
             </div>
 
             {/* 차트 2: 이수구분별 평균 수강인원 */}
-            <div className="bg-[#161B26] border border-gray-800 p-5 rounded-2xl">
-                <h4 className="text-sm font-semibold text-gray-400 mb-4">📈 이수구분별 평균 수강인원 분포</h4>
+            <div className="bg-card border border-border-custom p-5 rounded-2xl transition-colors duration-300 text-card-foreground shadow-sm">
+                <h4 className="text-sm font-semibold text-gray-550 dark:text-gray-400 mb-4">📈 이수구분별 평균 수강인원 분포</h4>
                 <div className="h-[260px]">
                     <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={completionAvgStudentsData}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#222D3D" />
-                            <XAxis dataKey="name" stroke="#9CA3AF" fontSize={12} />
-                            <YAxis stroke="#9CA3AF" fontSize={12} />
-                            <Tooltip contentStyle={{ backgroundColor: '#1F2937', borderColor: '#4B5563', color: '#fff' }} />
-                            <Line type="monotone" dataKey="평균수강인원" stroke="#FF8042" strokeWidth={3} activeDot={{ r: 6 }} />
+                            <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                            <XAxis dataKey="name" stroke={axisStroke} fontSize={12} />
+                            <YAxis stroke={axisStroke} fontSize={12} />
+                            <Tooltip contentStyle={{ backgroundColor: tooltipBg, borderColor: tooltipBorder, color: tooltipColor }} />
+                            <Line type="monotone" dataKey="평균수강인원" stroke={isDark ? '#F97316' : '#EA580C'} strokeWidth={3} activeDot={{ r: 6 }} />
                         </LineChart>
                     </ResponsiveContainer>
                 </div>
             </div>
 
             {/* 차트 3: 수업방법 유형 분포 */}
-            <div className="bg-[#161B26] border border-gray-800 p-5 rounded-2xl">
-                <h4 className="text-sm font-semibold text-gray-400 mb-4">🧩 수업방법 유형별 구성비</h4>
-                <div className="h-[260px] flex items-center justify-center">
-                    <ResponsiveContainer width="100%" height="100%">
+            <div className="bg-card border border-border-custom p-5 rounded-2xl transition-colors duration-300 text-card-foreground shadow-sm">
+                <h4 className="text-sm font-semibold text-gray-550 dark:text-gray-400 mb-4">🧩 수업방법 유형별 구성비</h4>
+                <div className="h-[260px] flex flex-col items-center justify-center">
+                    <ResponsiveContainer width="100%" height="80%">
                         <PieChart>
-                            <Pie data={methodData} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
+                            <Pie data={methodData} cx="50%" cy="50%" innerRadius={50} outerRadius={70} paddingAngle={5} dataKey="value">
                                 {methodData.map((entry, index) => (
                                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                                 ))}
                             </Pie>
-                            <Tooltip contentStyle={{ backgroundColor: '#1F2937', borderColor: '#4B5563', color: '#fff' }} />
-                            <Legend wrapperStyle={{ fontSize: '12px' }} />
+                            <Tooltip contentStyle={{ backgroundColor: tooltipBg, borderColor: tooltipBorder, color: tooltipColor }} />
                         </PieChart>
                     </ResponsiveContainer>
+                    {/* 수동 커스텀 범례 영역으로 깔끔하게 정렬 */}
+                    <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mt-2 text-xs text-gray-500 dark:text-gray-400 max-h-[40px] overflow-y-auto w-full px-2 custom-scrollbar">
+                        {methodData.map((entry, index) => (
+                            <div key={entry.name} className="flex items-center gap-1.5">
+                                <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
+                                <span className="whitespace-nowrap">{entry.name} ({entry.value}개)</span>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             </div>
 
             {/* 차트 4: 학점 구성 비율 */}
-            <div className="bg-[#161B26] border border-gray-800 p-5 rounded-2xl">
-                <h4 className="text-sm font-semibold text-gray-400 mb-4">🍕 이수 학점별 분포</h4>
-                <div className="h-[260px] flex items-center justify-center">
-                    <ResponsiveContainer width="100%" height="100%">
+            <div className="bg-card border border-border-custom p-5 rounded-2xl transition-colors duration-300 text-card-foreground shadow-sm">
+                <h4 className="text-sm font-semibold text-gray-550 dark:text-gray-400 mb-4">🍕 이수 학점별 분포</h4>
+                <div className="h-[260px] flex flex-col items-center justify-center">
+                    <ResponsiveContainer width="100%" height="80%">
                         <PieChart>
-                            <Pie data={creditData} cx="50%" cy="50%" outerRadius={80} dataKey="value" label={{ fill: '#9CA3AF', fontSize: 11 }}>
+                            <Pie data={creditData} cx="50%" cy="50%" outerRadius={70} dataKey="value" label={{ fill: isDark ? '#9CA3AF' : '#4B5563', fontSize: 11 }}>
                                 {creditData.map((entry, index) => (
                                     <Cell key={`cell-${index}`} fill={COLORS[(index + 3) % COLORS.length]} />
                                 ))}
                             </Pie>
-                            <Tooltip contentStyle={{ backgroundColor: '#1F2937', borderColor: '#4B5563', color: '#fff' }} />
-                            <Legend wrapperStyle={{ fontSize: '12px' }} />
+                            <Tooltip contentStyle={{ backgroundColor: tooltipBg, borderColor: tooltipBorder, color: tooltipColor }} />
                         </PieChart>
                     </ResponsiveContainer>
+                    <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mt-2 text-xs text-gray-500 dark:text-gray-400 max-h-[40px] overflow-y-auto w-full px-2 custom-scrollbar">
+                        {creditData.map((entry, index) => (
+                            <div key={entry.name} className="flex items-center gap-1.5">
+                                <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ backgroundColor: COLORS[(index + 3) % COLORS.length] }} />
+                                <span className="whitespace-nowrap">{entry.name} ({entry.value}개)</span>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             </div>
 
             {/* 차트 5: 요일별 수업 강좌 수 */}
-            <div className="bg-[#161B26] border border-gray-800 p-5 rounded-2xl">
-                <h4 className="text-sm font-semibold text-gray-400 mb-4">📅 요일별 배치 강좌 수 수량</h4>
+            <div className="bg-card border border-border-custom p-5 rounded-2xl transition-colors duration-300 text-card-foreground shadow-sm">
+                <h4 className="text-sm font-semibold text-gray-550 dark:text-gray-400 mb-4">📅 요일별 배치 강좌 수 수량</h4>
                 <div className="h-[260px]">
                     <ResponsiveContainer width="100%" height="100%">
                         <AreaChart data={dayData}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#222D3D" />
-                            <XAxis dataKey="name" stroke="#9CA3AF" fontSize={12} />
-                            <YAxis stroke="#9CA3AF" fontSize={12} />
-                            <Tooltip contentStyle={{ backgroundColor: '#1F2937', borderColor: '#4B5563', color: '#fff' }} />
-                            <Area type="monotone" dataKey="value" name="강좌수" stroke="#00C49F" fill="#00C49F" fillOpacity={0.2} />
+                            <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                            <XAxis dataKey="name" stroke={axisStroke} fontSize={12} />
+                            <YAxis stroke={axisStroke} fontSize={12} />
+                            <Tooltip contentStyle={{ backgroundColor: tooltipBg, borderColor: tooltipBorder, color: tooltipColor }} />
+                            <Area type="monotone" dataKey="value" name="강좌수" stroke={isDark ? '#34D399' : '#059669'} fill={isDark ? '#34D399' : '#059669'} fillOpacity={0.2} />
                         </AreaChart>
                     </ResponsiveContainer>
                 </div>
             </div>
 
             {/* 차트 6: 수업 시간별(교시별) 강좌 수 */}
-            <div className="bg-[#161B26] border border-gray-800 p-5 rounded-2xl">
-                <h4 className="text-sm font-semibold text-gray-400 mb-4">⏱️ 교시별(1교시~9교시) 개설 현황</h4>
+            <div className="bg-card border border-border-custom p-5 rounded-2xl transition-colors duration-300 text-card-foreground shadow-sm">
+                <h4 className="text-sm font-semibold text-gray-550 dark:text-gray-400 mb-4">⏱️ 교시별(1교시~9교시) 개설 현황</h4>
                 <div className="h-[260px]">
                     <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={timeData}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#222D3D" />
-                            <XAxis dataKey="name" stroke="#9CA3AF" fontSize={11} />
-                            <YAxis stroke="#9CA3AF" fontSize={12} />
-                            <Tooltip contentStyle={{ backgroundColor: '#1F2937', borderColor: '#4B5563', color: '#fff' }} />
-                            <Bar dataKey="value" name="강좌수" fill="#FFBB28" radius={[4, 4, 0, 0]} />
+                            <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+                            <XAxis dataKey="name" stroke={axisStroke} fontSize={11} />
+                            <YAxis stroke={axisStroke} fontSize={12} />
+                            <Tooltip contentStyle={{ backgroundColor: tooltipBg, borderColor: tooltipBorder, color: tooltipColor }} />
+                            <Bar dataKey="value" name="강좌수" fill={isDark ? '#FBBF24' : '#D97706'} radius={[4, 4, 0, 0]} />
                         </BarChart>
                     </ResponsiveContainer>
                 </div>
