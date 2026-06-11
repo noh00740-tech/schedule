@@ -163,6 +163,25 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({ children }) => {
     }
   };
 
+  const handleDownloadMD = () => {
+    const reportText = aiReport || '';
+    if (!reportText) return;
+    
+    const today = new Date();
+    const formattedDate = `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
+    
+    const fileHeader = `=== AI 강의 데이터 분석 보고서 ===\n분석 대상: ${selectedDept ? selectedDept : (selectedCollege ? selectedCollege : '전체')}\n일자: ${formattedDate}\n작성 모델: Gemini 3.1 Flash-Lite\n\n`;
+    
+    const blob = new Blob([fileHeader + reportText], { type: 'text/markdown;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'AI 강의 데이터 종합 분석 예시.md');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   // 대시보드 초기화 (전체 대시보드로 복귀)
   const handleResetFilters = () => {
     setSelectedCollege('');
@@ -503,12 +522,22 @@ export const LayoutShell: React.FC<LayoutShellProps> = ({ children }) => {
                 </div>
               )}
 
-              <button 
-                onClick={() => setShowAIModal(false)}
-                className="w-full py-3 rounded-xl bg-[#00458C] text-white font-bold text-sm hover:bg-[#00458C]/90 transition-all cursor-pointer shadow-md"
-              >
-                리포트 확인 완료
-              </button>
+              <div className="flex flex-col sm:flex-row gap-3 w-full">
+                {aiReport && (
+                  <button 
+                    onClick={handleDownloadMD}
+                    className="flex-1 py-3 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 transition-all cursor-pointer shadow-md flex items-center justify-center gap-2"
+                  >
+                    📥 <span>분석 리포트 다운로드 (.md)</span>
+                  </button>
+                )}
+                <button 
+                  onClick={() => setShowAIModal(false)}
+                  className="flex-1 py-3 rounded-xl bg-gray-800 text-gray-300 font-bold text-sm hover:bg-gray-700 transition-all cursor-pointer shadow-md"
+                >
+                  확인 완료
+                </button>
+              </div>
             </div>
           </div>
         );
